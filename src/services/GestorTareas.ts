@@ -10,6 +10,7 @@ import {
     esTerminada,
     esPrioritaria
 } from '../logic/predicados';
+import { EstrategiaOrden } from '../utils/ordenamiento';
 
 export interface DatosActualizacionTarea {
     titulo?: string;
@@ -123,5 +124,56 @@ export class GestorTareas {
         tarea.eliminar();
         this.guardarEnArchivo();
         return true;
+    }
+
+    // US #7: Consultas avanzadas y ordenamiento inmutable
+
+    public filtrarPorEstado(estado: Estado): Tarea[] {
+        const predicadosPorEstado: Record<Estado, (tarea: Tarea) => boolean> = {
+            'Pendiente': esPendiente,
+            'En Curso': esEnCurso,
+            'Terminada': esTerminada,
+            'Cancelada': (tarea: Tarea) => tarea.getEstado() === 'Cancelada'
+        };
+
+        return [...this.tareas]
+            .filter((tarea) => !tarea.isEliminada())
+            .filter(predicadosPorEstado[estado]);
+    }
+
+    public buscarPorTitulo(termino: string): Tarea[] {
+        const consulta = termino.trim().toLowerCase();
+        const activas = [...this.tareas].filter((tarea) => !tarea.isEliminada());
+
+        if (!consulta) {
+            return activas;
+        }
+
+        return activas.filter((tarea) =>
+            tarea.getTitulo().toLowerCase().includes(consulta)
+        );
+    }
+
+    public obtenerTareasVencidas(): Tarea[] {
+        return [...this.tareas]
+            .filter((tarea) => !tarea.isEliminada())
+            .filter(esVencida);
+    }
+
+    public obtenerTareasPrioritarias(): Tarea[] {
+        return [...this.tareas]
+            .filter((tarea) => !tarea.isEliminada())
+            .filter(esPrioritaria);
+    }
+
+    public obtenerTareasOrdenadas(
+        estrategia: EstrategiaOrden,
+        tareasBase?: Tarea[]
+    ): Tarea[] {
+        const origen = tareasBase
+            ? [...tareasBase].filter((tarea) => !tarea.isEliminada())
+            : [...this.tareas].filter((tarea) => !tarea.isEliminada());
+
+        return estrategia(origen);
     }
 }
