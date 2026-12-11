@@ -66,13 +66,17 @@ export function mostrarTablaTareas(tareas: Tarea[]): void {
         return;
     }
 
-    const filas = tareas.map((t, index) => ({
-        '#': index + 1,
-        Titulo: t.getTitulo(),
-        Estado: t.getEstado(),
-        Dificultad: t.getDificultadDecorada(),
-        Vencimiento: t.getFechaVencimientoStr()
-    }));
+    const filas: Record<string, string | number>[] = [];
+
+    for (let i = 0; i < tareas.length; i++) {
+        filas.push({
+            '#': i + 1,
+            Titulo: tareas[i].getTitulo(),
+            Estado: tareas[i].getEstado(),
+            Dificultad: tareas[i].getDificultadDecorada(),
+            Vencimiento: tareas[i].getFechaVencimientoStr()
+        });
+    }
 
     console.table(filas);
 }
