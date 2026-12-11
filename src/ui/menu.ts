@@ -16,6 +16,7 @@ import {
     pedirFecha,
     pedirTextoObligatorio
 } from './helpers';
+import { iniciarMenuVistas } from './MenuVistas';
 
 export function iniciarMenu(gestor: GestorTareas): void {
     let ejecutando = true;
@@ -28,6 +29,7 @@ export function iniciarMenu(gestor: GestorTareas): void {
         console.log('1. Ver y gestionar tareas');
         console.log('2. Buscar tarea por titulo');
         console.log('3. Agregar nueva tarea');
+        console.log('4. Vistas avanzadas y estadisticas');
         console.log('0. Salir');
 
         const opcion = rl.question('\nSelecciona una opcion: ').trim();
@@ -41,6 +43,9 @@ export function iniciarMenu(gestor: GestorTareas): void {
                 break;
             case '3':
                 menuAgregarTarea(gestor);
+                break;
+            case '4':
+                iniciarMenuVistas(gestor);
                 break;
             case '0':
                 ejecutando = false;
